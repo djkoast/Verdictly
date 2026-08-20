@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verdictly – Offline Audio Moderation</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #ffffff; color: #1a1d23; line-height: 1.6; scroll-behaviour: smooth; }
+        a { color: #2563eb; text-decoration: none; }
+        .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+        .btn-primary { background: #1a1d23; color: #ffffff; padding: 14px 36px; border-radius: 40px; font-weight: 600; font-size: 1.05rem; border: none; cursor: pointer; transition: background 0.3s, transform 0.2s; display: inline-block; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+        .btn-primary:hover { background: #2d3340; transform: translateY(-2px); }
+        .btn-ghost { background: #f3f4f6; color: #1a1d23; padding: 12px 28px; border-radius: 40px; font-weight: 500; transition: 0.3s; display: inline-block; border: none; cursor: pointer; }
+        .btn-ghost:hover { background: #e5e7eb; }
+        .btn-submit { background: #2563eb; color: #ffffff; padding: 12px 32px; border-radius: 40px; font-weight: 600; border: none; cursor: pointer; transition: background 0.3s; }
+        .btn-submit:hover { background: #1d4ed8; }
+        .section { padding: 80px 0; border-bottom: 1px solid #eef2f6; }
+        .section:last-child { border-bottom: none; }
+        .badge { display: inline-block; background: #eef2ff; color: #2563eb; padding: 4px 16px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.3px; margin-bottom: 12px; }
+        .badge-green { background: #ecfdf5; color: #065f46; }
+        .badge-dark { background: #1a1d23; color: #ffffff; }
+        h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; }
+        h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1.1; }
+        h2 { font-size: clamp(2rem, 4vw, 2.8rem); margin-bottom: 16px; }
+        .subhead { font-size: 1.2rem; color: #4b5563; max-width: 640px; }
+        .grid-2, .grid-3 { display: grid; gap: 32px; margin-top: 40px; }
+        .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+        .grid-3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+        .card { background: #f9fafb; padding: 32px 24px; border-radius: 20px; border: 1px solid #eef2f6; transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; }
+        .card:hover { transform: translateY(-4px); border-color: #2563eb; box-shadow: 0 8px 32px rgba(37,99,235,0.08); }
+        .card .icon { font-size: 2.4rem; margin-bottom: 12px; display: block; }
+        .card h3 { font-size: 1.2rem; margin-bottom: 6px; }
+        .card p { color: #4b5563; font-size: 0.95rem; }
+        .hero { padding: 100px 0 60px; background: linear-gradient(180deg, #fafbfc 0%, #ffffff 100%); text-align: center; }
+        .hero .subhead { margin: 20px auto 32px; font-size: 1.25rem; }
+        .hero .cta-group { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 8px; }
+        .hero .trust-row { margin-top: 48px; display: flex; flex-wrap: wrap; justify-content: center; gap: 32px 48px; font-size: 0.95rem; color: #4b5563; }
+        .hero .trust-row span { display: flex; align-items: center; gap: 8px; }
+        .hero .trust-row .check { color: #2563eb; font-weight: 700; font-size: 1.2rem; }
+        .use-case-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 32px; }
+        .use-case-card { background: #ffffff; border: 1px solid #eef2f6; border-radius: 20px; padding: 28px 20px; text-align: left; box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: 0.3s; }
+        .use-case-card:hover { border-color: #2563eb; box-shadow: 0 8px 24px rgba(0,0,0,0.04); }
+        .use-case-card .flag { font-size: 2rem; display: block; margin-bottom: 8px; }
+        .use-case-card h4 { font-size: 1.1rem; margin-bottom: 4px; }
+        .use-case-card .role { font-weight: 500; color: #2563eb; font-size: 0.85rem; }
+        .use-case-card p { font-size: 0.95rem; color: #4b5563; margin-top: 8px; }
+        .quote-block { background: #f9fafb; border-radius: 24px; padding: 48px 40px; margin-top: 48px; border: 1px solid #eef2f6; text-align: center; }
+        .quote-block .quote { font-size: 1.4rem; font-weight: 500; color: #1a1d23; max-width: 720px; margin: 0 auto 12px; }
+        .quote-block .attribution { color: #6b7280; font-size: 0.95rem; }
+        .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; margin-top: 32px; }
+        .why-item { text-align: center; padding: 24px 16px; }
+        .why-item .num { font-size: 2.4rem; font-weight: 700; color: #2563eb; display: block; }
+        .why-item .label { font-weight: 600; margin-top: 4px; }
+        .why-item .desc { font-size: 0.9rem; color: #6b7280; margin-top: 4px; }
+        details { background: #f9fafb; border: 1px solid #eef2f6; border-radius: 16px; padding: 18px 24px; margin-bottom: 12px; cursor: pointer; transition: border-color 0.2s; }
+        details:hover { border-color: #2563eb; }
+        details summary { font-weight: 600; font-size: 1.05rem; outline: none; color: #1a1d23; }
+        details p { margin-top: 12px; color: #4b5563; padding-top: 12px; border-top: 1px solid #eef2f6; }
+        .contact-box { background: #f9fafb; border-radius: 24px; padding: 48px 40px; border: 1px solid #eef2f6; max-width: 640px; margin: 0 auto; }
+        .contact-box label { font-weight: 500; display: block; margin-top: 16px; margin-bottom: 4px; }
+        .contact-box input, .contact-box textarea { width: 100%; padding: 12px 16px; border: 1px solid #d1d5db; border-radius: 12px; font-size: 1rem; font-family: inherit; transition: border-color 0.2s; background: #ffffff; }
+        .contact-box input:focus, .contact-box textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+        .contact-box textarea { height: 100px; resize: vertical; }
+        .contact-box .btn-submit { margin-top: 20px; }
+        footer { padding: 48px 0; border-top: 1px solid #eef2f6; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; font-size: 0.9rem; color: #6b7280; }
+        footer a { color: #6b7280; }
+        footer a:hover { color: #2563eb; }
+        @media (max-width: 768px) { .hero { padding: 60px 0 40px; } .hero .trust-row { gap: 16px; flex-direction: column; align-items: center; } .quote-block { padding: 32px 20px; } .quote-block .quote { font-size: 1.1rem; } .contact-box { padding: 32px 20px; } footer { flex-direction: column; gap: 16px; text-align: center; } }
+    </style>
+</head>
+<body>
+    <section class="hero">
+        <div class="container">
+            <span class="badge">🛡️ 100% Offline · No Subscriptions</span>
+            <h1>Protect your audio.<br />Protect your privacy.<br />Stay in <span style="color:#2563eb;">control</span>.</h1>
+            <p class="subhead">The straightforward, privacy-first way to moderate audio content — fully offline, completely private, and yours forever. No cloud, no subscriptions, no fuss.</p>
+            <div class="cta-group">
+                <a href="#" class="btn-primary">Get Verdictly</a>
+                <a href="#features" class="btn-ghost">Explore →</a>
+            </div>
+            <div class="trust-row">
+                <span><span class="check">✓</span> Zero uploads — stays on your Mac</span>
+                <span><span class="check">✓</span> One payment — yours forever</span>
+                <span><span class="check">✓</span> Works offline — always</span>
+                <span><span class="check">✓</span> Built for creators, by creators</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top: 40px;">
+        <div class="container">
+            <div class="why-grid">
+                <div class="why-item"><span class="num">100%</span><span class="label">Offline</span><span class="desc">No internet required. Ever.</span></div>
+                <div class="why-item"><span class="num">0</span><span class="label">Cloud Uploads</span><span class="desc">Your audio never leaves your device.</span></div>
+                <div class="why-item"><span class="num">1</span><span class="label">Payment</span><span class="desc">Own it. Forever. No subscriptions.</span></div>
+                <div class="why-item"><span class="num">⚡</span><span class="label">Instant Analysis</span><span class="desc">Results in seconds, not hours.</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="section">
+        <div class="container">
+            <div style="text-align:center; margin-bottom: 32px;">
+                <span class="badge badge-green">✨ Designed for You</span>
+                <h2>Smart, simple, and built to protect</h2>
+                <p class="subhead" style="margin: 0 auto;">Verdictly gives you everything you need — without the complexity or the cloud.</p>
+            </div>
+            <div class="grid-2">
+                <div class="card"><span class="icon">🔍</span><h3>AI-Powered Analysis</h3><p>Detects hate speech, harassment, toxicity, and explicit content using advanced on-device machine learning.</p></div>
+                <div class="card"><span class="icon">🔒</span><h3>Privacy First, Always</h3><p>No uploads. No tracking. No data collection. Your audio stays on your Mac — full stop.</p></div>
+                <div class="card"><span class="icon">📂</span><h3>All Major Formats</h3><p>Supports MP3, WAV, M4A, FLAC, and AIFF. Just drag and drop anything you have.</p></div>
+                <div class="card"><span class="icon">⚖️</span><h3>Regulation Ready</h3><p>Built with EU DSA and UK Online Safety Act frameworks in mind — so you stay ahead of the curve.</p></div>
+                <div class="card"><span class="icon">📊</span><h3>Clear, Actionable Reports</h3><p>Get a final verdict — Allow, Warn, Escalate, or Remove — with timestamps and reasons.</p></div>
+                <div class="card"><span class="icon">💎</span><h3>Yours Forever</h3><p>One payment. Lifetime ownership. No recurring fees. No surprises.</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;">
+        <div class="container">
+            <div style="text-align:center; margin-bottom: 32px;">
+                <span class="badge">🌍 How creators are using Verdictly</span>
+                <h2>Real-world use cases</h2>
+                <p class="subhead" style="margin: 0 auto;">Here are just a few examples of how different professionals benefit from Verdictly every day.</p>
+            </div>
+            <div class="use-case-grid">
+                <div class="use-case-card">
+                    <span class="flag">🇬🇧</span>
+                    <h4>Podcaster</h4>
+                    <span class="role">London, UK</span>
+                    <p>Scans every episode for hate speech and harassment before publishing. Stays fully compliant with the UK Online Safety Act — without uploading sensitive audio to the cloud.</p>
+                </div>
+                <div class="use-case-card">
+                    <span class="flag">🇧🇷</span>
+                    <h4>YouTuber</h4>
+                    <span class="role">São Paulo, Brazil</span>
+                    <p>Checks video audio tracks for toxic content and policy violations before upload. Avoids demonetisation strikes and keeps the channel safe — all offline.</p>
+                </div>
+                <div class="use-case-card">
+                    <span class="flag">🇯🇵</span>
+                    <h4>Game Developer</h4>
+                    <span class="role">Tokyo, Japan</span>
+                    <p>Reviews voice chat logs for toxic behaviour and bullying in online games. Ensures a safe community environment while keeping all player data private on-device.</p>
+                </div>
+                <div class="use-case-card">
+                    <span class="flag">🇮🇳</span>
+                    <h4>Educator</h4>
+                    <span class="role">Delhi, India</span>
+                    <p>Screens course materials and lecture recordings for inappropriate content before sharing with students. A fast, private way to maintain a safe learning environment.</p>
+                </div>
+                <div class="use-case-card">
+                    <span class="flag">🇺🇸</span>
+                    <h4>Content Manager</h4>
+                    <span class="role">New York, USA</span>
+                    <p>Ensures all audio assets meet strict brand safety guidelines. Processes thousands of files locally with zero cloud exposure — fast and fully auditable.</p>
+                </div>
+                <div class="use-case-card">
+                    <span class="flag">🇩🇪</span>
+                    <h4>Compliance Officer</h4>
+                    <span class="role">Berlin, Germany</span>
+                    <p>Conducts internal audio reviews to meet EU DSA requirements. Keeps sensitive corporate communications completely private and under the company's control.</p>
+                </div>
+            </div>
+            <p style="text-align:center; color:#6b7280; font-size:0.9rem; margin-top:24px;">These are practical examples of how Verdictly fits into professional workflows — no made-up testimonials, just genuine use cases.</p>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;">
+        <div class="container">
+            <div class="quote-block">
+                <p class="quote">"Finally — a tool that respects my privacy. Verdictly gives me instant, reliable moderation without uploading my content anywhere. It just works."</p>
+                <p class="attribution">— A typical creator using Verdictly</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" style="background:#f9fafb; border-bottom: none; border-radius: 32px 32px 0 0; margin-top: 0;">
+        <div class="container" style="text-align:center;">
+            <span class="badge badge-dark">💪 You're in control</span>
+            <h2 style="max-width: 720px; margin: 0 auto 16px;">Ready to take control of your audio?</h2>
+            <p class="subhead" style="margin: 0 auto 32px;">Join creators around the world who trust Verdictly to keep their content safe — without compromising their privacy.</p>
+            <a href="#" class="btn-primary">Get Verdictly</a>
+            <p style="margin-top: 20px; font-size: 0.85rem; color: #6b7280;">One-time purchase. Lifetime updates. No hidden costs.</p>
+        </div>
+    </section>
+
+    <section id="faq" class="section" style="padding-top: 48px;">
+        <div class="container">
+            <div style="text-align:center; margin-bottom: 32px;">
+                <span class="badge">❓ Quick Answers</span>
+                <h2>Frequently Asked Questions</h2>
+            </div>
+            <details><summary>Is my audio really 100% private?</summary><p>Yes. Verdictly processes everything locally on your Mac. No audio data is ever uploaded to any server. We don't collect or store anything — full stop.</p></details>
+            <details><summary>What operating systems are supported?</summary><p>Verdictly requires macOS 14 (Sonoma) or later, and runs natively on both Apple Silicon and Intel Macs.</p></details>
+            <details><summary>Can I try it before buying?</summary><p>We don't currently offer a free trial. However, Apple's standard refund policy allows you to request a full refund within 14 days of purchase — no questions asked. Just contact Apple Support or use the 'Report a Problem' page.</p></details>
+            <details><summary>What does "DSA/OSA ready" mean?</summary><p>Verdictly's policy framework is designed to align with the EU Digital Services Act and the UK Online Safety Act, helping you meet regulatory obligations with confidence.</p></details>
+            <details><summary>Do you offer discounts?</summary><p>Yes! We offer discounts for students, educators, non-profits, and creators in emerging markets. Just reach out via the contact form below and we'll take care of you.</p></details>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top: 0;">
+        <div class="container">
+            <div style="text-align:center; margin-bottom: 32px;">
+                <span class="badge">📬 Get in touch</span>
+                <h2>Have a question?</h2>
+                <p class="subhead" style="margin: 0 auto;">We're here to help. Drop us a message and we'll get back to you as soon as possible.</p>
+            </div>
+            <div class="contact-box">
+                <form action="mailto:djkoast@hotmail.com" method="GET" enctype="text/plain">
+                    <label for="name">Your Name</label>
+                    <input type="text" id="name" name="name" placeholder="e.g. Alex Rivera" required />
+
+                    <label for="email">Your Email</label>
+                    <input type="email" id="email" name="email" placeholder="alex@example.com" required />
+
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" placeholder="Tell us what you'd like to know..." required></textarea>
+
+                    <button type="submit" class="btn-submit">Send Message ✉️</button>
+                </form>
+                <p style="margin-top: 16px; font-size: 0.8rem; color: #6b7280; text-align:center;">This will open your default email client with a pre-filled message to us.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="container">
+        <div><strong>Verdictly</strong> &copy; 2026 · Hermeneia Labs</div>
+        <div><a href="#">Privacy</a> &middot; <a href="#">Terms</a> &middot; <a href="mailto:djkoast@hotmail.com">Support</a></div>
+    </footer>
+
+    <script>
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behaviour: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
